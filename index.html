@@ -7580,13 +7580,24 @@
         if (!gameStarted || gamePaused) return;
         const delta = e.deltaY > 0 ? 0.9 : 1.1;
         const nz = clamp(cam.z * delta, cam.minZ, cam.maxZ);
-        const rect = canvas.getBoundingClientRect(); const scale = rect.width / canvas.width;
-        const mx = (e.clientX - rect.left) / scale; const my = (e.clientY - rect.top) / scale;
-        const wx = (mx - cam.ox) / cam.z; const wy = (my - cam.oy) / cam.z;
+        const rect = canvas.getBoundingClientRect();
+        const scale = rect.width / canvas.width;
+        const mx = (e.clientX - rect.left) / scale;
+        const my = (e.clientY - rect.top) / scale;
+
+        const wx = (mx - cam.ox) / cam.z;
+        const wy = (my - cam.oy) / cam.z;
         cam.z = nz;
         cam.ox = mx - wx * cam.z;
         cam.oy = my - wy * cam.z;
         clampCamera();
+
+        if (cam.panning) {
+            cam.px = e.clientX;
+            cam.py = e.clientY;
+            cam.pox = cam.ox;
+            cam.poy = cam.oy;
+        }
     }, { passive: false });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     let pinchD = 0, pinchZ = 1;
@@ -8345,11 +8356,11 @@
 
         acc += dt * 1000;
         while (acc >= TICK) { acc -= TICK; updateEconomy(); }
-        const panSpeed = PAN_SPEED * cam.z;
-        if (keys['w'] || keys['arrowup']) cam.oy += panSpeed * dt;
-        if (keys['s'] || keys['arrowdown']) cam.oy -= panSpeed * dt;
-        if (keys['a'] || keys['arrowleft']) cam.ox += panSpeed * dt;
-        if (keys['d'] || keys['arrowright']) cam.ox -= panSpeed * dt;
+        const panSpeed = PAN_SPEED * 1.4 * dt;
+        if (keys['w'] || keys['arrowup']) cam.oy += panSpeed;
+        if (keys['s'] || keys['arrowdown']) cam.oy -= panSpeed;
+        if (keys['a'] || keys['arrowleft']) cam.ox += panSpeed;
+        if (keys['d'] || keys['arrowright']) cam.ox -= panSpeed;
         clampCamera();
 
         const naturalDisastersActive = naturalDisastersEnabled && (bankPlaced || creativeMode);
